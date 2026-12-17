@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de combustible | Ultragas</title>
+<meta name="theme-color" content="#1d2b26">
+<style>
+:root{--bg:#eef0eb;--card:#fff;--ink:#1b2420;--mut:#5d6862;--line:#cfd5cd;--ok:#1f6b4f;--err:#b3261e;--mag:#1f8a4c;--die:#1b1b1b;--pre:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1e2723;--ink:#e9eee9;--mut:#9aa8a0;--line:#37443d;--ok:#4cc38a;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 0 40px}
+header{background:#1d2b26;color:#fff;padding:22px 18px 18px}
+header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header p{margin:4px 0 0;color:#b9c7bf;font-size:14px}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+label,.lbl{display:block;font-weight:600;margin:0 0 6px}
+.req::after{content:" *";color:var(--err)}
+input[type=text],input[type=date],input[type=password],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #f2b705;outline-offset:1px}
+.f{margin-bottom:16px}.f:last-child{margin-bottom:0}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--line);border-radius:8px;padding:14px;font-weight:600;background:var(--card);color:var(--ink);text-align:left;font-size:16px;cursor:pointer}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.opts.fuel{grid-template-columns:repeat(3,1fr)}
+.opts.fuel .opt{text-align:center;padding:14px 4px}
+.opt[data-v=MAGNA].on{background:var(--mag);color:#fff;border-color:var(--mag)}
+.opt[data-v=DIESEL].on{background:var(--die);color:#fff}
+.opt[data-v=PREMIUM].on{background:var(--pre);color:#fff;border-color:var(--pre)}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;flex:none}
+.users{max-height:260px;overflow:auto;border:1.5px solid var(--line);border-radius:8px;padding:2px 10px}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.err{color:var(--err);font-size:14px;margin-top:4px;display:none}
+.bad .err{display:block}.bad input,.bad select,.bad .users{border-color:var(--err)}
+#photoBtn{width:100%;padding:14px;border:1.5px dashed var(--mut);border-radius:8px;background:none;color:var(--ink);font:inherit;font-weight:600}
+#prev{max-width:100%;max-height:220px;border-radius:8px;margin-top:10px;display:none}
+#send{width:100%;padding:16px;border:0;border-radius:10px;background:var(--ok);color:#fff;font:inherit;font-weight:700;font-size:17px}
+#send[disabled]{opacity:.6}
+#msg{margin-top:12px;padding:12px;border-radius:8px;display:none;font-weight:600}
+#msg.ok{display:block;background:#dff3e8;color:#14543a}
+#msg.no{display:block;background:#fde7e5;color:#8c1d18}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>Registro de combustible</h1><p>Ultragas · un registro por cada carga</p></header>
+<main>
+<form id="f" novalidate>
+
+<div class="card" id="cAcc">
+  <div class="f"><label class="req" for="code">Código de acceso</label>
+  <input type="password" id="code" autocomplete="off"><div class="hint">Te lo da tu supervisor. Se guarda en este celular.</div></div>
+</div>
+
+<div class="card">
+  <div class="f" data-f="emp"><span class="lbl req">Empresa</span>
+    <div class="opts" id="emp"></div><div class="err">Elige una empresa.</div></div>
+  <div class="f" data-f="fecha"><label class="req" for="fecha">Fecha</label>
+    <input type="date" id="fecha"><div class="err">Indica la fecha.</div></div>
+</div>
+
+<div class="card hide" id="cFuel">
+  <div class="f" data-f="fuel"><span class="lbl req">Tipo de combustible</span>
+    <div class="opts fuel" id="fuel"></div><div class="err">Elige el combustible.</div></div>
+</div>
+
+<div class="card hide" id="cUnit">
+  <div class="f" data-f="unit"><label class="req" for="unit" id="unitL">No. económico</label>
+    <select id="unit"></select><div class="err">Elige la unidad.</div></div>
+  <div class="f" data-f="users"><span class="lbl req">Usuario</span>
+    <div class="users" id="users"></div>
+    <input type="text" id="otros" placeholder="Otros (escribe el nombre)" style="margin-top:8px">
+    <div class="err">Marca al menos un usuario o escribe uno en Otros.</div></div>
+</div>
+
+<div class="card hide" id="cData">
+  <div class="f"><label for="trans">⛽ No. transacción</label><input type="text" id="trans" inputmode="numeric"></div>
+  <div class="f"><label for="km">🛞 KM actual / 🚜 Horas</label><input type="text" id="km" inputmode="decimal"></div>
+  <div class="f"><label for="lugar">📍 Lugar / obra / destino</label><input type="text" id="lugar"></div>
+  <div class="f"><label for="act">🚧 Actividad</label><input type="text" id="act"></div>
+  <div class="f"><label for="obs">🔎 Observaciones</label><textarea id="obs"></textarea></div>
+  <div class="f"><span class="lbl">Fotografía del odómetro u horómetro</span>
+    <input type="file" id="foto" accept="image/*" capture="environment" class="hide">
+    <button type="button" id="photoBtn">📷 Tomar foto</button>
+    <img id="prev" alt="Vista previa de la foto"></div>
+</div>
+
+<button type="submit" id="send" class="hide">Enviar registro</button>
+<div id="msg" role="status"></div>
+</form>
+</main>
+
+<script>
+// ====== CONFIGURACIÓN: pega aquí la URL de tu Apps Script (termina en /exec) ======
+const API_URL = "https://script.google.com/macros/s/AKfycbxv31cRs4a29exm71PnMipoYHxF2AHUuEyaXgFzkREQlAaokjk4V1FHwgHBAD3NVCh-Bw/exec";
+
+const L = s => s.split("|");
+const D = {
+ RIO:{
+  MAGNA:{u:"No. económico",v:L("RIO-01 FORD RANGER 2022|RIO-02 FORD RANGER 2022|RIO-03 CHEVROLET S-10 2023|RIO-04 CHEVROLET S-10 2023|RIO-05 CHEVROLET S-10 2023|RIO-06 TOYOTA COROLLA XLE 2012|RIO-07 CHEVROLET COLORADO ZR2 2023|RIO-08 NISSAN XTRAIL 2016|RIO-09 VOLKSWAGEN TERAMONT 2024|RIO-10 NISSAN FRONTIER 2025|RIO-12 NISSAN FRONTIER 2025|RIO-13 NISSAN FRONTIER 2025|RIO-14 NISSAN FRONTIER 2025|RIO-15 CHEVROLET TAHOE Z71 2025|RIO-16 JEEP CHEROKEE SUMMIT 2025"),
+   p:L("Alberto Mar|Andres Barrientos|Carlos Drovaillet|Claudio Viveros|Daniel González|Francisco Cristóbal|Genoveva Ramírez|Iván Cruz (Recepción)|Javier Valdez|Jesús Jiménez|Juan Ambrosio|Luis Arias|Luis Rodríguez|Pablo Del Ángel|Ricardo Ramírez|Sergio Flores|Tracto Cascadia Frei|Camión Pipa Kenworth|Camión Pipa Freightl|Camión Pipa Interna|Camión volteo Inte")},
+  PREMIUM:{u:"No. económico",v:L("RIO-07 | CHEVROLET COLORADO Z|RIO-15 | TAHOE|RIO-09 | VW TERAMONT CROSS SP|RIO-16 | Cherokee 2025|APOYO 1 | Iván Cruz (Recepción"),
+   p:L("Claudio Viveros|Genoveva Ramírez|Iván Cruz (Recepcion)")},
+  DIESEL:{u:"No. económico (maquinaria / equipo)",v:L("RIO-CP-01 INTERNATIONAL 4300 2002|RIO-CP-02 FREIGHTLINER M2 35K 2008|RIO-CP-03 KENWORTH T370 4X2 2012|RIO-CV-01 INTERNATIONAL 4300 2013|RIO-EX-01 CAT 320E 2015|RIO-EX-02 CAT 320CG 2018|RIO-MC-01 CAT 120H|RIO-MS-01 LINCOLN RANGER 305 D|RIO-MS-02 LINCOLN RANGER 305 D|RIO-RE-01 CAT 420D|RIO-RE-02 CAT 420F|RIO-RE-03 CAT 416F2 2019|RIO-RE-04 CAT 416F2 2019|RIO-TC-01 FREIGHTLINER CASCADIA DD15 2017|RIO-TC-02 FREIGHTLINER CASCADIA DD16 2020|RIO-VC-01 INGERSOLL-RAND SDE-100D B 2002|MAQ-01 | JESUS JIMENEZ|MAQ-02 | JONATHAN IBARRA|PATIO MANIOBRAS | JOAN EMIR|APOYO1 | FRANCISCO CRISTOBAL|APOYO2 | DANIEL GONZALES MATA"),
+   p:L("ALBERTO MAR|DANIEL GONZALEZ|FRANCISCO CRISTÓBAL|IVAN CRUZ|LUIS RODRÍGUEZ|SERGIO FLORES|FRANCISCO CRISTOBAL|JESUS JIMENEZ|JONATHAN IBARRA|JOAN EMIR")}
+ },
+ PYCPN:{
+  MAGNA:{u:"No. económico",v:L("PCPN-01 FORD RANGER 2017|PCPN-02 FORD RANGER 2017|PCPN-03 FORD RANGER 2017|PCPN-04 FORD RANGER 2019|PCPN-05 FORD RANGER 2019|PCPN-06 FORD F-350 2006|PCPN-07 FORD F-350 2018|PCPN-08 FORD F-350 2019|PCPN-11 FORD MAVERICK 2023|PCPN-12 FORD F-350 2022|PCPN-13 FORD F-350 2022|PCPN-14 NISSAN VERSA 2014|PCPN-15 CHEVROLET S-10 2023|PCPN-16 CHEVROLET S-10 2023|PCPN-17 NISSAN FRONTIER 2023|PCPN-19 CHEVROLET S-10 2023|PCPN-20 NISSAN FRONTIER 2026|PCPN-21 NISSAN FRONTIER 2026|MAQ-01 | JESUS JIMENEZ|MAQ-02 | JONATHAN IBARRA|PATIO MANIOBRAS | JOAN EMIR|APOYO1 | FRANCISCO CRISTOBAL|APOYO2 | DANIEL GONZALES MATA"),
+   p:L("Aminda Sánchez|Arturo González Pérez|Bonifacio Hernández|Carlos Ceron|Daniel Gonzáles Mata|Edgar Iván Cruz|Francisco Cristóbal|Javier Alejandro Dominguez|Javier Marmolejo Geronimo|Jesús A González Santiago|Jesús Jiménez|Joan Emir|Jonathan Ibarra|Juan de Jesús|Luis Angel Rdz|Miguel González Maroto|Rogelio Samperio|Sergio Flores|Sin Operador|Uriel Gómez")},
+  PREMIUM:{u:"No. económico",v:L("PCPN-20 | UNIVERSAL|PCPN-21 | UNIVERSAL|PCPN-11 | FORD MAVERICK"),
+   p:L("Miguel González|Aminda Sánchez|Edgar Iván Cruz")},
+  DIESEL:{u:"Maquinaria / equipo",v:L("PCPN-BD-01 | CAT D8T|PCPN-BD-02 | CAT D8T|PCPN-CP-01 | KENWORTH T-300 2005|PCPN-MC-01 | CAT 140H|PCPN-MC-02 | CAT 12 M 2 2013|PCPN-MC-03 | CAT 140G|PCPN-MC-04 | CAT 140G|PCPN-MS-01 | LINCOLN RANGER 305 D|PCPN-MS-02 | LINCOLN RANGER 305 D|PCPN-RE-02 | CAT 416E|PCPN-TC-01 | FREIGHTLINER FLD120 1998|PCPN-VC-01 | CAT CS-563C|PCPN-VC-02 | CAT CS-583C|PCPN-VC-03 | CAT CS-583C|PCPN-VC-04 | CAT CS-56B|MAQ-01 | JESUS JIMENEZ|MAQ-02 | JONATHAN IBARRA|PATIO MANIOBRAS | JOAN EMIR|APOYO1 | FRANCISCO CRISTOBAL|APOYO2 | DANIEL GONZALES MATA"),
+   p:L("Daniel Gonzáles Mata|Francisco Cristóbal|Jesús Jiménez|Joan Emir|Jonathan Ibarra|PCPN-CP-01|PCPN-TC-01")}
+ },
+ VIPRAM:{
+  MAGNA:{u:"Unidad",v:L("SUZUKI|UNIVERSAL"),p:L("Genoveva Ramírez Mendoza")},
+  PREMIUM:{u:"Unidad",v:L("SUZUKI|UNIVERSAL"),p:L("Genoveva Ramírez Mendoza")},
+  DIESEL:{u:"Unidad",v:L("UNIVERSAL"),p:L("Genoveva Ramírez Mendoza")}
+ }
+};
+const EMP={RIO:"28569 | RIO",PYCPN:"27855 | PYCPN",VIPRAM:"31828 | VIPRAM"};
+const $=id=>document.getElementById(id);
+let emp="",fuel="",photo="";
+
+function pick(box,val,cb){[...box.children].forEach(b=>b.classList.toggle("on",b.dataset.v===val));cb(val)}
+function buttons(box,items,labels,cb){
+  box.innerHTML="";
+  items.forEach(v=>{const b=document.createElement("button");b.type="button";b.className="opt";b.dataset.v=v;b.textContent=labels?labels[v]:v;
+    b.onclick=()=>pick(box,v,cb);box.appendChild(b)});
+}
+buttons($("emp"),Object.keys(EMP),EMP,v=>{emp=v;fuel="";$("cFuel").classList.remove("hide");
+  [...$("fuel").children].forEach(b=>b.classList.remove("on"));["cUnit","cData","send"].forEach(i=>$(i).classList.add("hide"))});
+buttons($("fuel"),["MAGNA","DIESEL","PREMIUM"],null,v=>{
+  fuel=v;const c=D[emp][v];
+  $("unitL").textContent=c.u;
+  $("unit").innerHTML='<option value="">Selecciona…</option>'+c.v.map(x=>`<option>${x}</option>`).join("");
+  $("users").innerHTML=c.p.map(n=>`<label class="chk"><input type="checkbox" value="${n}"> ${n}</label>`).join("");
+  $("otros").value="";["cUnit","cData","send"].forEach(i=>$(i).classList.remove("hide"));
+});
+$("fecha").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("code").value=localStorage.getItem("ug_code")||"";
+if($("code").value)$("cAcc").classList.add("hide");
+
+$("photoBtn").onclick=()=>$("foto").click();
+$("foto").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    photo=c.toDataURL("image/jpeg",.72);$("prev").src=photo;$("prev").style.display="block";
+    $("photoBtn").textContent="📷 Cambiar foto";URL.revokeObjectURL(url)};
+  img.src=url;
+};
+
+function users(){const u=[...document.querySelectorAll("#users input:checked")].map(i=>i.value);
+  const o=$("otros").value.trim();if(o)u.push(o);return u}
+function bad(k,on){document.querySelector(`[data-f=${k}]`).classList.toggle("bad",on);return on}
+
+$("f").onsubmit=async e=>{
+  e.preventDefault();const m=$("msg");m.className="";m.style.display="none";
+  let e1=[bad("emp",!emp),bad("fecha",!$("fecha").value),bad("fuel",!fuel),bad("unit",!$("unit").value),bad("users",!users().length)];
+  if(!$("code").value){$("cAcc").classList.remove("hide");$("code").focus();return}
+  if(e1.some(Boolean)){m.className="no";m.textContent="Faltan datos obligatorios.";return}
+  if(API_URL.startsWith("PEGA")){m.className="no";m.textContent="Falta configurar API_URL en index.html.";return}
+  const b=$("send");b.disabled=true;b.textContent="Enviando…";
+  const data={code:$("code").value,empresa:EMP[emp],fecha:$("fecha").value,combustible:fuel,unidad:$("unit").value,
+    usuarios:users().join(", "),transaccion:$("trans").value,km:$("km").value,lugar:$("lugar").value,
+    actividad:$("act").value,observaciones:$("obs").value,foto:photo};
+  try{
+    const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(data)});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||"Error");
+    localStorage.setItem("ug_code",data.code);
+    m.className="ok";m.textContent="Registro enviado ✔";
+    $("f").reset();photo="";$("prev").style.display="none";$("photoBtn").textContent="📷 Tomar foto";
+    ["cFuel","cUnit","cData","send"].forEach(i=>$(i).classList.add("hide"));emp=fuel="";
+    document.querySelectorAll(".opt.on").forEach(x=>x.classList.remove("on"));
+    $("fecha").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+    $("cAcc").classList.add("hide");$("code").value=data.code;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(err){
+    m.className="no";
+    m.textContent=err.message==="Código incorrecto"?(localStorage.removeItem("ug_code"),$("cAcc").classList.remove("hide"),"Código de acceso incorrecto."):"No se pudo enviar. Revisa tu conexión y vuelve a intentar; tus datos siguen en pantalla.";
+  }
+  b.disabled=false;b.textContent="Enviar registro";
+};
+</script>
+</body>
+</html>
