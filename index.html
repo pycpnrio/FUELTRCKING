@@ -90,8 +90,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 </div>
 
 <div class="card hide" id="cData">
-  <div class="f"><label for="trans">⛽ No. transacción</label><input type="text" id="trans" inputmode="numeric"></div>
-  <div class="f"><label for="km">🛞 KM actual / 🚜 Horas</label><input type="text" id="km" inputmode="decimal"></div>
+  <div class="f"><label for="trans">⛽ No. transacción</label><input type="text" id="trans" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><div class="hint">Solo números.</div></div>
+  <div class="f"><label for="km">🛞 KM actual / 🚜 Horas</label><input type="text" id="km" inputmode="decimal" autocomplete="off"><div class="hint">Solo números (puedes usar punto decimal).</div></div>
   <div class="f"><label for="lugar">📍 Lugar / obra / destino</label><input type="text" id="lugar"></div>
   <div class="f"><label for="act">🚧 Actividad</label><input type="text" id="act"></div>
   <div class="f"><label for="obs">🔎 Observaciones</label><textarea id="obs"></textarea></div>
@@ -174,6 +174,13 @@ $("foto").onchange=e=>{
 function users(){const u=[...document.querySelectorAll("#users input:checked")].map(i=>i.value);
   const o=$("otros").value.trim();if(o)u.push(o);return u}
 function bad(k,on){document.querySelector(`[data-f=${k}]`).classList.toggle("bad",on);return on}
+
+// Campos solo numéricos: se quitan letras y símbolos al escribir o pegar
+$("trans").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"")});
+$("km").addEventListener("input",e=>{
+  let v=e.target.value.replace(/,/g,".").replace(/[^0-9.]/g,"");
+  const i=v.indexOf(".");if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,"");
+  e.target.value=v});
 
 $("nuevo").onclick=()=>{$("done").classList.add("hide");$("f").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"})};
 
